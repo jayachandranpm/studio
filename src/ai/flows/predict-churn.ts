@@ -11,7 +11,7 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-export const PredictChurnInputSchema = z.object({
+const PredictChurnInputSchema = z.object({
   tenure: z.number().describe('The tenure of the customer in months.'),
   monthlyCharges: z.number().describe('The monthly charges for the customer.'),
   contract: z
@@ -20,7 +20,7 @@ export const PredictChurnInputSchema = z.object({
 });
 export type PredictChurnInput = z.infer<typeof PredictChurnInputSchema>;
 
-export const PredictChurnOutputSchema = z.object({
+const PredictChurnOutputSchema = z.object({
   prediction: z.string().describe('The churn prediction, either "Churn" or "No Churn".'),
   confidence: z
     .number()

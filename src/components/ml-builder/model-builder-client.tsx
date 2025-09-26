@@ -15,6 +15,8 @@ import { useToast } from "@/hooks/use-toast";
 import ConfusionMatrix from "./confusion-matrix";
 import RocCurveChart from "./roc-curve-chart";
 import { Badge } from "../ui/badge";
+import { cn } from "@/lib/utils";
+import { ScrollArea } from "../ui/scroll-area";
 
 const algorithms = {
   classification: [

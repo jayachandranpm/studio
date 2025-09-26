@@ -9,21 +9,38 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { recentModelsData } from "@/lib/data";
 import { Bot, Loader2 } from "lucide-react";
+import { predictChurn, PredictChurnOutput } from "@/ai/flows/predict-churn";
+import { useToast } from "@/hooks/use-toast";
 
 export default function PredictionsPage() {
     const [isLoading, setIsLoading] = useState(false);
-    const [predictionResult, setPredictionResult] = useState<{ prediction: string; confidence: number } | null>(null);
+    const [predictionResult, setPredictionResult] = useState<PredictChurnOutput | null>(null);
+    const [tenure, setTenure] = useState("12");
+    const [monthlyCharges, setMonthlyCharges] = useState("75.50");
+    const [contract, setContract] = useState("Month-to-month");
+    const { toast } = useToast();
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
         setPredictionResult(null);
-        setTimeout(() => {
-            const confidence = Math.random() * (0.99 - 0.7) + 0.7;
-            const prediction = confidence > 0.85 ? "Churn" : "No Churn";
-            setPredictionResult({ prediction, confidence });
+        try {
+            const result = await predictChurn({
+                tenure: Number(tenure),
+                monthlyCharges: Number(monthlyCharges),
+                contract: contract,
+            });
+            setPredictionResult(result);
+        } catch (error) {
+            console.error("Prediction failed:", error);
+            toast({
+                variant: "destructive",
+                title: "Prediction Failed",
+                description: "Could not get a prediction from the AI. Please try again.",
+            });
+        } finally {
             setIsLoading(false);
-        }, 1500);
+        }
     };
 
   return (
@@ -57,16 +74,16 @@ export default function PredictionsPage() {
                     <div className="grid sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
                             <Label htmlFor="tenure">Tenure (months)</Label>
-                            <Input id="tenure" type="number" defaultValue="12" placeholder="e.g., 24" />
+                            <Input id="tenure" type="number" value={tenure} onChange={(e) => setTenure(e.target.value)} placeholder="e.g., 24" />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="monthly-charges">Monthly Charges ($)</Label>
-                            <Input id="monthly-charges" type="number" defaultValue="75.50" placeholder="e.g., 59.99" />
+                            <Input id="monthly-charges" type="number" value={monthlyCharges} onChange={(e) => setMonthlyCharges(e.target.value)} placeholder="e.g., 59.99" />
                         </div>
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="contract">Contract Type</Label>
-                        <Select defaultValue="Month-to-month">
+                        <Select value={contract} onValueChange={setContract}>
                             <SelectTrigger id="contract">
                                 <SelectValue placeholder="Select contract type" />
                             </SelectTrigger>

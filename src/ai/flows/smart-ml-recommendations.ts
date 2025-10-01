@@ -5,8 +5,6 @@
  * features, and approaches based on dataset analysis using Gemini 2.5 Flash.
  *
  * - getSmartMLRecommendations - A function that returns the smart ML recommendations.
- * - SmartMLRecommendationsInput - The input type for the getSmartMLRecommendations function.
- * - SmartMLRecommendationsOutput - The return type for the getSmartMLRecommendations function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -17,7 +15,7 @@ const SmartMLRecommendationsInputSchema = z.object({
     .string()
     .describe('A detailed description of the dataset, including its purpose, columns, and any known characteristics.'),
 });
-export type SmartMLRecommendationsInput = z.infer<typeof SmartMLRecommendationsInputSchema>;
+type SmartMLRecommendationsInput = z.infer<typeof SmartMLRecommendationsInputSchema>;
 
 const SmartMLRecommendationsOutputSchema = z.object({
   recommendedAlgorithms: z.array(z.string()).describe('A list of recommended machine learning algorithms for the dataset.'),

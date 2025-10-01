@@ -1,11 +1,54 @@
 import PageHeader from '@/components/page-header';
 import StatsCard from '@/components/dashboard/stats-card';
-import { DollarSign, Users, BrainCircuit, BarChart } from 'lucide-react';
+import { DollarSign, Users, BrainCircuit, BarChart, AlertTriangle } from 'lucide-react';
 import TimeseriesChart from '@/components/dashboard/timeseries-chart';
 import PerformanceChart from '@/components/dashboard/performance-chart';
 import RecentModels from '@/components/dashboard/recent-models';
+import { generateDashboardData } from '@/ai/flows/generate-dashboard-data';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 
-export default function DashboardPage() {
+const iconMap = {
+  'Total Revenue': DollarSign,
+  'Active Users': Users,
+  'Active Models': BrainCircuit,
+  'Avg. Accuracy': BarChart,
+};
+
+export default async function DashboardPage() {
+  let data;
+  try {
+    data = await generateDashboardData();
+  } catch (error) {
+    console.error('Failed to generate dashboard data:', error);
+  }
+
+  if (!data) {
+    return (
+      <>
+        <PageHeader
+          title="Dashboard"
+          description="Welcome to your BI & Machine Learning hub."
+        />
+        <Card className="col-span-full">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <AlertTriangle className="text-destructive" />
+                    Error Loading Dashboard
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p>There was an error fetching the dashboard data from the AI. Please try refreshing the page.</p>
+            </CardContent>
+        </Card>
+      </>
+    );
+  }
+
   return (
     <>
       <PageHeader
@@ -13,41 +56,29 @@ export default function DashboardPage() {
         description="Welcome to your BI & Machine Learning hub."
       />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <StatsCard
-          title="Total Revenue"
-          value="$45,231.89"
-          icon={DollarSign}
-          change="+20.1% from last month"
-        />
-        <StatsCard
-          title="Active Users"
-          value="2,350"
-          icon={Users}
-          change="+180.1% from last month"
-        />
-        <StatsCard
-          title="Active Models"
-          value="12"
-          icon={BrainCircuit}
-          change="+2 since last week"
-        />
-        <StatsCard
-          title="Avg. Accuracy"
-          value="91.7%"
-          icon={BarChart}
-          change="vs 90.5% last month"
-        />
+        {data.statsCards.map(stat => {
+          const Icon = iconMap[stat.title as keyof typeof iconMap] || DollarSign;
+          return (
+             <StatsCard
+                key={stat.title}
+                title={stat.title}
+                value={stat.value}
+                icon={Icon}
+                change={stat.change}
+            />
+          )
+        })}
       </div>
       <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-7">
         <div className="col-span-1 lg:col-span-4">
-          <TimeseriesChart />
+          <TimeseriesChart data={data.timeSeriesData} />
         </div>
         <div className="col-span-1 lg:col-span-3">
-          <PerformanceChart />
+          <PerformanceChart data={data.modelPerformanceData} />
         </div>
       </div>
       <div className="mt-8">
-        <RecentModels />
+        <RecentModels data={data.recentModelsData} />
       </div>
     </>
   );

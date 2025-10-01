@@ -14,9 +14,17 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { recentModelsData } from '@/lib/data';
 
-export default function RecentModels() {
+type RecentModelsProps = {
+    data: {
+        name: string;
+        algorithm: string;
+        accuracy: number;
+        date: string;
+    }[];
+};
+
+export default function RecentModels({ data }: RecentModelsProps) {
   return (
     <Card>
       <CardHeader>
@@ -34,14 +42,14 @@ export default function RecentModels() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {recentModelsData.map((model) => (
+            {data.map((model) => (
               <TableRow key={model.name}>
                 <TableCell className="font-medium">{model.name}</TableCell>
                 <TableCell>
                   <Badge variant="outline">{model.algorithm}</Badge>
                 </TableCell>
                 <TableCell className="text-right">{model.accuracy}%</TableCell>
-                <TableCell className="text-right">{model.date}</TableCell>
+                <TableCell className="text-right">{new Date(model.date).toLocaleDateString()}</TableCell>
               </TableRow>
             ))}
           </TableBody>

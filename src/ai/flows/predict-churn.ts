@@ -4,8 +4,6 @@
  * @fileOverview A flow for predicting customer churn.
  *
  * - predictChurn - A function that predicts customer churn based on input data.
- * - PredictChurnInput - The input type for the predictChurn function.
- * - PredictChurnOutput - The return type for the predictChurn function.
  */
 
 import {ai} from '@/ai/genkit';

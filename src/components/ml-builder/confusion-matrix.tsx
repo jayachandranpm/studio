@@ -1,8 +1,16 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { confusionMatrixData } from "@/lib/data";
 
-export default function ConfusionMatrix() {
-  const { labels, values } = confusionMatrixData;
+export type ConfusionMatrixData = {
+  labels: [string, string];
+  values: [[number, number], [number, number]];
+};
+
+type ConfusionMatrixProps = {
+  data: ConfusionMatrixData;
+};
+
+export default function ConfusionMatrix({ data }: ConfusionMatrixProps) {
+  const { labels, values } = data;
   const [tn, fp] = values[0];
   const [fn, tp] = values[1];
 

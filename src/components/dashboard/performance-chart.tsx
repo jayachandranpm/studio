@@ -17,9 +17,16 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { modelPerformanceData } from '@/lib/data';
 
-export default function PerformanceChart() {
+type PerformanceChartProps = {
+    data: {
+        model: string;
+        accuracy: number;
+        precision: number;
+    }[];
+};
+
+export default function PerformanceChart({ data }: PerformanceChartProps) {
   return (
     <Card>
       <CardHeader>
@@ -29,7 +36,7 @@ export default function PerformanceChart() {
       <CardContent>
         <div className="h-[300px]">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={modelPerformanceData}>
+            <BarChart data={data}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis
                 dataKey="model"

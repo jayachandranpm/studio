@@ -3,8 +3,6 @@
  * @fileOverview An AI-powered data analysis flow.
  *
  * - analyzeData - A function that accepts a dataset and returns an analysis of the data.
- * - AnalyzeDataInput - The input type for the analyzeData function.
- * - AnalyzeDataOutput - The return type for the analyzeData function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -17,12 +15,12 @@ const AnalyzeDataInputSchema = z.object({
       'The dataset to analyze, as a CSV string.'
     ),
 });
-export type AnalyzeDataInput = z.infer<typeof AnalyzeDataInputSchema>;
+type AnalyzeDataInput = z.infer<typeof AnalyzeDataInputSchema>;
 
 const AnalyzeDataOutputSchema = z.object({
   analysis: z.string().describe('An analysis of the dataset.'),
 });
-export type AnalyzeDataOutput = z.infer<typeof AnalyzeDataOutputSchema>;
+type AnalyzeDataOutput = z.infer<typeof AnalyzeDataOutputSchema>;
 
 export async function analyzeData(input: AnalyzeDataInput): Promise<AnalyzeDataOutput> {
   return analyzeDataFlow(input);

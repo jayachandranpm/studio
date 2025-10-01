@@ -16,9 +16,15 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { timeSeriesData } from '@/lib/data';
 
-export default function TimeseriesChart() {
+type TimeseriesChartProps = {
+  data: {
+    date: string;
+    sales: number;
+  }[];
+};
+
+export default function TimeseriesChart({ data }: TimeseriesChartProps) {
   return (
     <Card>
       <CardHeader>
@@ -29,7 +35,7 @@ export default function TimeseriesChart() {
         <div className="h-[300px]">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
-              data={timeSeriesData}
+              data={data}
               margin={{ top: 5, right: 10, left: 10, bottom: 0 }}
             >
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -39,7 +45,7 @@ export default function TimeseriesChart() {
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}
-                tickFormatter={(value) => new Date(value).toLocaleDateString('en-US', { day: 'numeric' })}
+                tickFormatter={(value) => new Date(value).toLocaleDateString('en-US', { day: 'numeric', timeZone: 'UTC' })}
               />
               <YAxis
                 stroke="#888888"

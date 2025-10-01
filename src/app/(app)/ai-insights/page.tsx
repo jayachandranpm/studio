@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Upload, Bot, FileCheck2, Loader2, FileWarning, Sparkles } from "lucide-react";
+import { Bot, FileCheck2, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { analyzeData } from "@/ai/flows/ai-data-analysis";
-import { getSmartMLRecommendations, SmartMLRecommendationsOutput } from "@/ai/flows/smart-ml-recommendations";
+import type { SmartMLRecommendationsOutput } from "@/ai/flows/smart-ml-recommendations";
+import { getSmartMLRecommendations } from "@/ai/flows/smart-ml-recommendations";
 import { sampleDataset } from "@/lib/data";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import ModelBuilderClient from "@/components/ml-builder/model-builder-client";

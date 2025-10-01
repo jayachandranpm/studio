@@ -1,6 +1,7 @@
 import Header from '@/components/layout/header';
 import Sidebar from '@/components/layout/sidebar';
 import SidebarProvider from '@/context/sidebar-context';
+import { cn } from '@/lib/utils';
 
 export default function AppLayout({
   children,
@@ -13,7 +14,7 @@ export default function AppLayout({
         <Sidebar />
         <div className="flex flex-1 flex-col">
           <Header />
-          <main className="flex-1 p-4 pt-20 md:p-8 md:pt-8">
+          <main className="flex-1 p-4 sm:p-6">
             {children}
           </main>
         </div>

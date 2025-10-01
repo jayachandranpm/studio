@@ -48,7 +48,7 @@ export default function MainNav({ className, isMobile = false, ...props }: MainN
 
      if (isCollapsed && !isMobile) {
         return (
-            <TooltipProvider delayDuration={0}>
+            <TooltipProvider key={item.href} delayDuration={0}>
                 <Tooltip>
                     <TooltipTrigger asChild>
                         <Link href={item.href} className={linkClasses}>

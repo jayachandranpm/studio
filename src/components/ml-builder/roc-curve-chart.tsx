@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   Line,
@@ -11,6 +11,7 @@ import {
   CartesianGrid,
 } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 
 type RocPoint = {
     fpr: number;
@@ -36,8 +37,9 @@ export default function RocCurveChart({ data }: RocCurveChartProps) {
       </CardHeader>
       <CardContent>
         <div className="h-[250px]">
-          <ResponsiveContainer width="100%" height="100%">
+          <ChartContainer config={{}} className="w-full h-full">
             <LineChart
+              accessibilityLayer
               data={data.points}
               margin={{ top: 5, right: 20, left: -10, bottom: 20 }}
             >
@@ -47,7 +49,7 @@ export default function RocCurveChart({ data }: RocCurveChartProps) {
                 type="number" 
                 domain={[0, 1]}
                 label={{ value: 'False Positive Rate', position: 'insideBottom', offset: -10 }} 
-                stroke="#888888"
+                stroke="hsl(var(--muted-foreground))"
                 fontSize={12}
               />
               <YAxis 
@@ -55,14 +57,11 @@ export default function RocCurveChart({ data }: RocCurveChartProps) {
                 type="number"
                 domain={[0, 1]}
                 label={{ value: 'True Positive Rate', angle: -90, position: 'insideLeft' }} 
-                stroke="#888888"
+                stroke="hsl(var(--muted-foreground))"
                 fontSize={12}
               />
               <Tooltip
-                contentStyle={{
-                  backgroundColor: 'hsl(var(--background))',
-                  borderColor: 'hsl(var(--border))',
-                }}
+                content={<ChartTooltipContent />}
               />
               <Legend verticalAlign="top" height={36}/>
               <Line
@@ -82,7 +81,7 @@ export default function RocCurveChart({ data }: RocCurveChartProps) {
                 dot={false}
               />
             </LineChart>
-          </ResponsiveContainer>
+          </ChartContainer>
         </div>
       </CardContent>
     </Card>

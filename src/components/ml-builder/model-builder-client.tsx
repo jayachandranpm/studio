@@ -37,7 +37,13 @@ type EvaluationMetrics = {
     confusionMatrix: ConfusionMatrixData;
 };
 
-export default function ModelBuilderClient() {
+type ModelBuilderClientProps = {
+    recommendations: SmartMLRecommendationsOutput | null;
+    isRecommending: boolean;
+};
+
+
+export default function ModelBuilderClient({ recommendations, isRecommending }: ModelBuilderClientProps) {
   const [activeTab, setActiveTab] = useState("data-prep");
   const [targetColumn, setTargetColumn] = useState<string | null>(null);
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
@@ -45,8 +51,6 @@ export default function ModelBuilderClient() {
   const [isTraining, setIsTraining] = useState(false);
   const [trainingProgress, setTrainingProgress] = useState(0);
   const [isTrained, setIsTrained] = useState(false);
-  const [isRecommending, setIsRecommending] = useState(false);
-  const [recommendations, setRecommendations] = useState<SmartMLRecommendationsOutput | null>(null);
   const [evaluation, setEvaluation] = useState<EvaluationMetrics | null>(null);
   const { toast } = useToast();
 
@@ -71,7 +75,7 @@ export default function ModelBuilderClient() {
       }, 300);
       return () => clearInterval(interval);
     }
-  }, [isTraining]);
+  }, [isTraining, selectedAlgorithmId, selectedFeatures.length]);
 
   const generateEvaluation = () => {
     const selectedAlgo = algorithms.classification.find(a => a.id === selectedAlgorithmId);
@@ -128,29 +132,6 @@ export default function ModelBuilderClient() {
     }
   };
 
-  const handleGetRecommendations = async () => {
-    setIsRecommending(true);
-    setRecommendations(null);
-    try {
-      const result = await getSmartMLRecommendations({
-        datasetDescription: "A customer churn dataset for a telecom company with user demographics, account information, and services they've signed up for. The goal is to predict customer churn.",
-      });
-      setRecommendations(result);
-      toast({
-        title: "AI Recommendations Ready!",
-        description: "Suggested algorithms and features are now highlighted.",
-      });
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "AI Recommendation Failed",
-        description: "Could not get recommendations. Please try again.",
-      });
-    } finally {
-      setIsRecommending(false);
-    }
-  };
-
   const resetBuilder = () => {
     setIsTrained(false);
     setTrainingProgress(0);
@@ -158,7 +139,6 @@ export default function ModelBuilderClient() {
     setTargetColumn(null);
     setSelectedFeatures([]);
     setEvaluation(null);
-    setRecommendations(null);
     setActiveTab('data-prep');
   }
 
@@ -166,6 +146,10 @@ export default function ModelBuilderClient() {
 
   return (
     <Card>
+      <CardHeader>
+        <CardTitle>No-Code ML Model Builder</CardTitle>
+        <CardDescription>Visually build, train, and evaluate a machine learning model.</CardDescription>
+      </CardHeader>
       <CardContent className="p-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-4">
@@ -176,12 +160,7 @@ export default function ModelBuilderClient() {
           </TabsList>
 
           <TabsContent value="data-prep" className="mt-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Data Preparation</CardTitle>
-                <CardDescription>Select your target variable and the features to include in the model.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
+            <div className="space-y-6">
                 <div>
                   <Label htmlFor="target-column">Target Column (what to predict)</Label>
                   <Select onValueChange={(value) => { setTargetColumn(value); setSelectedFeatures(features.filter(f => f !== value)); }} value={targetColumn || ""}>
@@ -197,12 +176,12 @@ export default function ModelBuilderClient() {
                   <div>
                     <Label className="flex items-center gap-2 mb-2">
                         Features (input variables)
-                        {recommendations && <Badge variant="secondary" className="bg-accent/80 text-accent-foreground"><Sparkles className="h-3 w-3 mr-1"/>AI Suggestions</Badge>}
+                        {recommendations && <Badge variant="outline" className="border-primary/50 text-primary"><Sparkles className="h-3 w-3 mr-1"/>AI Suggestions</Badge>}
                     </Label>
                     <ScrollArea className="h-64 rounded-md border p-4">
                       <div className="space-y-2">
                         {features.filter(f => f !== targetColumn).map(feature => (
-                          <div key={feature} className={cn("flex items-center space-x-2 p-2 rounded-md", recommendations?.recommendedFeatures.includes(feature) && "bg-accent/10")}>
+                          <div key={feature} className={cn("flex items-center space-x-2 p-2 rounded-md", recommendations?.recommendedFeatures.includes(feature) && "bg-blue-500/5")}>
                             <Checkbox 
                               id={feature} 
                               checked={selectedFeatures.includes(feature)}
@@ -211,7 +190,7 @@ export default function ModelBuilderClient() {
                               }}
                             />
                             <Label htmlFor={feature} className="w-full cursor-pointer">{feature}</Label>
-                            {recommendations?.recommendedFeatures.includes(feature) && <Sparkles className="h-4 w-4 text-accent" />}
+                            {recommendations?.recommendedFeatures.includes(feature) && <Sparkles className="h-4 w-4 text-primary" />}
                           </div>
                         ))}
                       </div>
@@ -219,64 +198,46 @@ export default function ModelBuilderClient() {
                   </div>
                 )}
                 <Button onClick={() => setActiveTab('algorithm')} disabled={!targetColumn}>Next: Select Algorithm</Button>
-              </CardContent>
-            </Card>
+              </div>
           </TabsContent>
 
           <TabsContent value="algorithm" className="mt-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Algorithm Selection</CardTitle>
-                <CardDescription>Choose a machine learning algorithm for your model. Use AI for suggestions!</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Button onClick={handleGetRecommendations} disabled={isRecommending} className="mb-6">
-                  {isRecommending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                  Get AI Recommendations
-                </Button>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {algorithms.classification.map(algo => (
-                    <div
-                      key={algo.id}
-                      onClick={() => setSelectedAlgorithmId(algo.id)}
-                      className={cn(
-                        "rounded-lg border p-4 cursor-pointer transition-all",
-                        selectedAlgorithmId === algo.id ? "ring-2 ring-primary border-primary" : "hover:border-primary/50",
-                         recommendedAlgoIds.includes(algo.id) && "bg-accent/10 border-accent"
-                      )}
-                    >
-                      <h4 className="font-semibold flex items-center justify-between">
-                        {algo.name}
-                        {recommendedAlgoIds.includes(algo.id) && <Badge variant="secondary" className="bg-accent text-accent-foreground"><Sparkles className="h-3 w-3 mr-1"/>AI Pick</Badge>}
-                      </h4>
-                      <p className="text-sm text-muted-foreground mt-1">{algo.name}</p>
-                    </div>
-                  ))}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
+                {algorithms.classification.map(algo => (
+                <div
+                    key={algo.id}
+                    onClick={() => setSelectedAlgorithmId(algo.id)}
+                    className={cn(
+                    "rounded-lg border p-4 cursor-pointer transition-all",
+                    selectedAlgorithmId === algo.id ? "ring-2 ring-primary border-primary" : "hover:border-primary/50",
+                        recommendedAlgoIds.includes(algo.id) && "bg-blue-500/5 border-primary/50"
+                    )}
+                >
+                    <h4 className="font-semibold flex items-center justify-between">
+                    {algo.name}
+                    {recommendedAlgoIds.includes(algo.id) && <Badge variant="outline" className="border-primary/50 text-primary"><Sparkles className="h-3 w-3 mr-1"/>AI Pick</Badge>}
+                    </h4>
+                    <p className="text-sm text-muted-foreground mt-1">Classification Algorithm</p>
                 </div>
-                 {recommendations && (
-                    <Card className="mt-6 bg-secondary/50">
-                        <CardHeader>
-                            <CardTitle className="text-lg flex items-center gap-2"><Bot /> AI Approach</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2 text-sm">
-                            {recommendations.recommendedApproaches.map((approach, i) => (
-                                <p key={i}>{approach}</p>
-                            ))}
-                        </CardContent>
-                    </Card>
-                )}
-                <Button onClick={() => setActiveTab('train')} disabled={!selectedAlgorithmId} className="mt-6">Next: Train Model</Button>
-              </CardContent>
-            </Card>
+                ))}
+            </div>
+            {recommendations && (
+                <Card className="mt-6 bg-secondary/50">
+                    <CardHeader>
+                        <CardTitle className="text-lg flex items-center gap-2"><Bot /> AI Approach</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2 text-sm">
+                        {recommendations.recommendedApproaches.map((approach, i) => (
+                            <p key={i}>{approach}</p>
+                        ))}
+                    </CardContent>
+                </Card>
+            )}
+            <Button onClick={() => setActiveTab('train')} disabled={!selectedAlgorithmId} className="mt-6">Next: Train Model</Button>
           </TabsContent>
           
           <TabsContent value="train" className="mt-6">
-             <Card>
-              <CardHeader>
-                <CardTitle>Model Training</CardTitle>
-                <CardDescription>Start the training process for your model.</CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-col items-center justify-center space-y-6 h-96">
+             <div className="flex flex-col items-center justify-center space-y-6 h-96">
                 {isTraining || isTrained ? (
                   <>
                     <div className="flex items-center space-x-2 text-lg font-medium">
@@ -295,49 +256,42 @@ export default function ModelBuilderClient() {
                   </>
                 )}
                  {isTrained && <Button onClick={() => setActiveTab('evaluate')} className="mt-6">View Evaluation</Button>}
-              </CardContent>
-            </Card>
+              </div>
           </TabsContent>
 
           <TabsContent value="evaluate" className="mt-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Model Evaluation</CardTitle>
-                <CardDescription>Review the performance of your trained '{selectedAlgorithmId}' model.</CardDescription>
-              </CardHeader>
-                {evaluation ? (
-                  <CardContent className="space-y-8">
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-center">
-                        <div className="p-4 rounded-lg bg-card border">
-                            <p className="text-sm text-muted-foreground">Accuracy</p>
-                            <p className="text-2xl font-bold">{evaluation.accuracy.toFixed(1)}%</p>
-                        </div>
-                        <div className="p-4 rounded-lg bg-card border">
-                            <p className="text-sm text-muted-foreground">Precision</p>
-                            <p className="text-2xl font-bold">{evaluation.precision.toFixed(1)}%</p>
-                        </div>
-                        <div className="p-4 rounded-lg bg-card border">
-                            <p className="text-sm text-muted-foreground">Recall</p>
-                            <p className="text-2xl font-bold">{evaluation.recall.toFixed(1)}%</p>
-                        </div>
-                        <div className="p-4 rounded-lg bg-card border">
-                            <p className="text-sm text-muted-foreground">F1 Score</p>
-                            <p className="text-2xl font-bold">{evaluation.f1Score.toFixed(1)}%</p>
-                        </div>
+            {evaluation ? (
+                <div className="space-y-8">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-center">
+                    <div className="p-4 rounded-lg bg-card border">
+                        <p className="text-sm text-muted-foreground">Accuracy</p>
+                        <p className="text-2xl font-bold">{evaluation.accuracy.toFixed(1)}%</p>
                     </div>
-                    <div className="grid md:grid-cols-2 gap-8">
-                        <ConfusionMatrix data={evaluation.confusionMatrix} />
-                        <RocCurveChart data={evaluation.rocData} />
+                    <div className="p-4 rounded-lg bg-card border">
+                        <p className="text-sm text-muted-foreground">Precision</p>
+                        <p className="text-2xl font-bold">{evaluation.precision.toFixed(1)}%</p>
                     </div>
-                    <Button onClick={resetBuilder}>Build Another Model</Button>
-                  </CardContent>
-                ) : (
-                    <CardContent className="flex flex-col items-center justify-center h-64">
-                        <Loader2 className="h-12 w-12 animate-spin text-primary" />
-                        <p className="text-muted-foreground mt-4">Generating evaluation results...</p>
-                    </CardContent>
-                )}
-            </Card>
+                    <div className="p-4 rounded-lg bg-card border">
+                        <p className="text-sm text-muted-foreground">Recall</p>
+                        <p className="text-2xl font-bold">{evaluation.recall.toFixed(1)}%</p>
+                    </div>
+                    <div className="p-4 rounded-lg bg-card border">
+                        <p className="text-sm text-muted-foreground">F1 Score</p>
+                        <p className="text-2xl font-bold">{evaluation.f1Score.toFixed(1)}%</p>
+                    </div>
+                </div>
+                <div className="grid md:grid-cols-2 gap-8">
+                    <ConfusionMatrix data={evaluation.confusionMatrix} />
+                    <RocCurveChart data={evaluation.rocData} />
+                </div>
+                <Button onClick={resetBuilder}>Build Another Model</Button>
+                </div>
+            ) : (
+                <div className="flex flex-col items-center justify-center h-64">
+                    <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                    <p className="text-muted-foreground mt-4">Generating evaluation results...</p>
+                </div>
+            )}
           </TabsContent>
         </Tabs>
       </CardContent>

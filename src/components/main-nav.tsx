@@ -8,6 +8,7 @@ import {
   BrainCircuit,
   Bot,
   Settings,
+  Sparkles,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { ComponentProps } from 'react';
@@ -17,7 +18,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/t
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/data', icon: Database, label: 'Data Management' },
-  { href: '/build-model', icon: BrainCircuit, label: 'Build Model' },
+  { href: '/ai-insights', icon: Sparkles, label: 'AI Insights' },
   { href: '/predictions', icon: Bot, label: 'Predictions' },
 ];
 
@@ -32,7 +33,7 @@ export default function MainNav({ className, isMobile = false, ...props }: MainN
   const { isCollapsed } = useSidebar();
 
   const renderLink = (item: typeof navItems[0]) => {
-     const isActive = pathname === item.href;
+     const isActive = pathname.startsWith(item.href);
      const linkContent = (
         <>
             <item.icon className={cn("h-5 w-5", isCollapsed && "h-6 w-6")} />

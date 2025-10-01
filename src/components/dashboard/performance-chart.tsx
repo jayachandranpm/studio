@@ -17,6 +17,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 
 type PerformanceChartProps = {
     data: {
@@ -35,18 +36,18 @@ export default function PerformanceChart({ data }: PerformanceChartProps) {
       </CardHeader>
       <CardContent>
         <div className="h-[300px]">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data}>
+          <ChartContainer config={{}} className="w-full h-full">
+            <BarChart accessibilityLayer data={data}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis
                 dataKey="model"
-                stroke="#888888"
+                stroke="hsl(var(--muted-foreground))"
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}
               />
               <YAxis
-                stroke="#888888"
+                stroke="hsl(var(--muted-foreground))"
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}
@@ -54,16 +55,13 @@ export default function PerformanceChart({ data }: PerformanceChartProps) {
               />
               <Tooltip
                 cursor={{ fill: 'hsl(var(--accent) / 0.2)' }}
-                contentStyle={{
-                  backgroundColor: 'hsl(var(--background))',
-                  borderColor: 'hsl(var(--border))',
-                }}
+                content={<ChartTooltipContent />}
               />
               <Legend wrapperStyle={{ fontSize: '12px' }} />
               <Bar dataKey="accuracy" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="precision" fill="hsl(var(--accent))" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="precision" fill="hsl(var(--secondary))" radius={[4, 4, 0, 0]} />
             </BarChart>
-          </ResponsiveContainer>
+          </ChartContainer>
         </div>
       </CardContent>
     </Card>

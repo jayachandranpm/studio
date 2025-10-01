@@ -16,6 +16,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 
 type TimeseriesChartProps = {
   data: {
@@ -33,32 +34,30 @@ export default function TimeseriesChart({ data }: TimeseriesChartProps) {
       </CardHeader>
       <CardContent>
         <div className="h-[300px]">
-          <ResponsiveContainer width="100%" height="100%">
+          <ChartContainer config={{}} className="w-full h-full">
             <LineChart
+              accessibilityLayer
               data={data}
               margin={{ top: 5, right: 10, left: 10, bottom: 0 }}
             >
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis
                 dataKey="date"
-                stroke="#888888"
+                stroke="hsl(var(--muted-foreground))"
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}
                 tickFormatter={(value) => new Date(value).toLocaleDateString('en-US', { day: 'numeric', timeZone: 'UTC' })}
               />
               <YAxis
-                stroke="#888888"
+                stroke="hsl(var(--muted-foreground))"
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}
                 tickFormatter={(value) => `$${value / 1000}k`}
               />
               <Tooltip
-                contentStyle={{
-                  backgroundColor: 'hsl(var(--background))',
-                  borderColor: 'hsl(var(--border))',
-                }}
+                content={<ChartTooltipContent />}
               />
               <Line
                 type="monotone"
@@ -68,7 +67,7 @@ export default function TimeseriesChart({ data }: TimeseriesChartProps) {
                 dot={false}
               />
             </LineChart>
-          </ResponsiveContainer>
+          </ChartContainer>
         </div>
       </CardContent>
     </Card>

@@ -1,14 +1,5 @@
-import PageHeader from "@/components/page-header";
-import ModelBuilderClient from "@/components/ml-builder/model-builder-client";
+import { redirect } from 'next/navigation';
 
 export default function BuildModelPage() {
-  return (
-    <>
-      <PageHeader
-        title="No-Code ML Builder"
-        description="Visually build, train, and evaluate machine learning models."
-      />
-      <ModelBuilderClient />
-    </>
-  );
+  redirect('/ai-insights');
 }

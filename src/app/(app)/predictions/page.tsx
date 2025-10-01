@@ -1,24 +1,51 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import PageHeader from "@/components/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { recentModelsData } from "@/lib/data";
 import { Bot, Loader2 } from "lucide-react";
 import { predictChurn, PredictChurnOutput } from "@/ai/flows/predict-churn";
 import { useToast } from "@/hooks/use-toast";
+import { generateDashboardData, DashboardDataOutput } from "@/ai/flows/generate-dashboard-data";
+
+type RecentModel = DashboardDataOutput['recentModelsData'][number];
 
 export default function PredictionsPage() {
     const [isLoading, setIsLoading] = useState(false);
+    const [isModelsLoading, setIsModelsLoading] = useState(true);
+    const [models, setModels] = useState<RecentModel[]>([]);
+    const [selectedModel, setSelectedModel] = useState<string>('');
     const [predictionResult, setPredictionResult] = useState<PredictChurnOutput | null>(null);
     const [tenure, setTenure] = useState("12");
     const [monthlyCharges, setMonthlyCharges] = useState("75.50");
     const [contract, setContract] = useState("Month-to-month");
     const { toast } = useToast();
+
+    useEffect(() => {
+        async function fetchModels() {
+            try {
+                const data = await generateDashboardData();
+                setModels(data.recentModelsData);
+                if (data.recentModelsData.length > 0) {
+                    setSelectedModel(data.recentModelsData[0].name);
+                }
+            } catch (error) {
+                console.error("Failed to fetch models:", error);
+                toast({
+                    variant: "destructive",
+                    title: "Failed to load models",
+                    description: "Could not fetch the list of available models.",
+                });
+            } finally {
+                setIsModelsLoading(false);
+            }
+        }
+        fetchModels();
+    }, [toast]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -59,12 +86,16 @@ export default function PredictionsPage() {
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="space-y-2">
                         <Label htmlFor="model">Select Model</Label>
-                        <Select defaultValue={recentModelsData[0].name}>
+                        <Select 
+                            value={selectedModel} 
+                            onValueChange={setSelectedModel}
+                            disabled={isModelsLoading || models.length === 0}
+                        >
                             <SelectTrigger id="model">
-                                <SelectValue placeholder="Select a model" />
+                                <SelectValue placeholder={isModelsLoading ? "Loading models..." : "Select a model"} />
                             </SelectTrigger>
                             <SelectContent>
-                                {recentModelsData.map(model => (
+                                {models.map(model => (
                                     <SelectItem key={model.name} value={model.name}>{model.name}</SelectItem>
                                 ))}
                             </SelectContent>
@@ -94,7 +125,7 @@ export default function PredictionsPage() {
                             </SelectContent>
                         </Select>
                     </div>
-                    <Button type="submit" className="w-full" disabled={isLoading}>
+                    <Button type="submit" className="w-full" disabled={isLoading || !selectedModel}>
                         {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Bot className="mr-2 h-4 w-4" />}
                         Get Prediction
                     </Button>

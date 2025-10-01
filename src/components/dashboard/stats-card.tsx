@@ -9,6 +9,7 @@ type StatsCardProps = {
 };
 
 export default function StatsCard({ title, value, icon: Icon, change }: StatsCardProps) {
+  const isPositive = change.startsWith('+');
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -17,7 +18,7 @@ export default function StatsCard({ title, value, icon: Icon, change }: StatsCar
       </CardHeader>
       <CardContent>
         <div className="text-2xl font-bold">{value}</div>
-        <p className="text-xs text-muted-foreground">{change}</p>
+        <p className={`text-xs ${isPositive ? 'text-green-600' : 'text-red-600'}`}>{change}</p>
       </CardContent>
     </Card>
   );

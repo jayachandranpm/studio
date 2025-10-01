@@ -11,14 +11,17 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { ComponentProps } from 'react';
+import { useSidebar } from '@/context/sidebar-context';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/data', icon: Database, label: 'Data Management' },
   { href: '/build-model', icon: BrainCircuit, label: 'Build Model' },
   { href: '/predictions', icon: Bot, label: 'Predictions' },
-  { href: '/settings', icon: Settings, label: 'Settings' },
 ];
+
+const settingsNav = { href: '/settings', icon: Settings, label: 'Settings' };
 
 type MainNavProps = ComponentProps<'nav'> & {
   isMobile?: boolean;
@@ -26,31 +29,62 @@ type MainNavProps = ComponentProps<'nav'> & {
 
 export default function MainNav({ className, isMobile = false, ...props }: MainNavProps) {
   const pathname = usePathname();
+  const { isCollapsed } = useSidebar();
+
+  const renderLink = (item: typeof navItems[0]) => {
+     const isActive = pathname === item.href;
+     const linkContent = (
+        <>
+            <item.icon className={cn("h-5 w-5", isCollapsed && "h-6 w-6")} />
+            <span className={cn('whitespace-nowrap', isCollapsed && !isMobile && 'hidden')}>{item.label}</span>
+        </>
+     );
+     const linkClasses = cn(
+        'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:bg-accent hover:text-primary',
+        isActive && 'bg-accent text-primary font-semibold',
+        isCollapsed && !isMobile && 'justify-center'
+     );
+
+     if (isCollapsed && !isMobile) {
+        return (
+            <TooltipProvider delayDuration={0}>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Link href={item.href} className={linkClasses}>
+                            {linkContent}
+                            <span className="sr-only">{item.label}</span>
+                        </Link>
+                    </TooltipTrigger>
+                    <TooltipContent side="right">
+                        <p>{item.label}</p>
+                    </TooltipContent>
+                </Tooltip>
+            </TooltipProvider>
+        );
+     }
+
+     return (
+        <Link key={item.href} href={item.href} className={linkClasses}>
+            {linkContent}
+        </Link>
+     );
+  }
 
   return (
-    <nav
-      className={cn(
-        'flex flex-col space-y-2 p-4',
-        isMobile ? 'flex-grow' : '',
-        className
-      )}
-      {...props}
-    >
-      {navItems.map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          className={cn(
-            'flex items-center gap-3 rounded-lg px-3 py-2 text-foreground/80 transition-all hover:bg-accent/50 hover:text-foreground',
-            pathname === item.href
-              ? 'bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground'
-              : ''
-          )}
+    <div className={cn("flex flex-col justify-between flex-1", isMobile && "h-full")}>
+        <nav
+        className={cn(
+            'flex flex-col space-y-1 p-2',
+            isMobile ? 'flex-grow' : '',
+            className
+        )}
+        {...props}
         >
-          <item.icon className="h-4 w-4" />
-          {item.label}
-        </Link>
-      ))}
-    </nav>
+        {navItems.map(renderLink)}
+        </nav>
+        <div className="p-2">
+            {renderLink(settingsNav)}
+        </div>
+    </div>
   );
 }

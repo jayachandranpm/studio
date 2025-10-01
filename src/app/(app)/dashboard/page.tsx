@@ -8,6 +8,7 @@ import { generateDashboardData } from '@/ai/flows/generate-dashboard-data';
 import {
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -40,9 +41,12 @@ export default async function DashboardPage() {
                     <AlertTriangle className="text-destructive" />
                     Error Loading Dashboard
                 </CardTitle>
+                 <CardDescription>
+                    There was an error fetching the dashboard data from the AI. Please try refreshing the page.
+                </CardDescription>
             </CardHeader>
             <CardContent>
-                <p>There was an error fetching the dashboard data from the AI. Please try refreshing the page.</p>
+                <p className='text-sm text-muted-foreground'>If the problem persists, the AI service may be temporarily unavailable.</p>
             </CardContent>
         </Card>
       </>
@@ -53,7 +57,7 @@ export default async function DashboardPage() {
     <>
       <PageHeader
         title="Dashboard"
-        description="Welcome to your BI & Machine Learning hub."
+        description="Here's a summary of your key metrics and model activities."
       />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {data.statsCards.map(stat => {
@@ -69,7 +73,7 @@ export default async function DashboardPage() {
           )
         })}
       </div>
-      <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-7">
+      <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-7">
         <div className="col-span-1 lg:col-span-4">
           <TimeseriesChart data={data.timeSeriesData} />
         </div>
@@ -77,7 +81,7 @@ export default async function DashboardPage() {
           <PerformanceChart data={data.modelPerformanceData} />
         </div>
       </div>
-      <div className="mt-8">
+      <div className="mt-6">
         <RecentModels data={data.recentModelsData} />
       </div>
     </>
